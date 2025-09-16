@@ -1,0 +1,35 @@
+name: Deploy Development
+on:
+  push:
+    branches:
+      - 'develop'
+    paths:
+      - '**.mjs'
+      - '**.cjs'
+      - '**.html'
+      - '**.json'
+      - '**.js'
+      - '**.jsx'
+      - '**.ts'
+      - '**.tsx'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Redeploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.DEV_HOST }}
+          username: ${{ secrets.DEV_USERNAME }}
+          password: ${{ secrets.DEV_PASSWORD }}
+          script: |
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            cd $HOME/apps/storum_app
+            source ./deploy-dev.sh

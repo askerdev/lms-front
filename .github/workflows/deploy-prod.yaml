@@ -1,0 +1,35 @@
+name: Deploy Production
+on:
+  push:
+    branches:
+      - 'master'
+    paths:
+      - '**.mjs'
+      - '**.cjs'
+      - '**.html'
+      - '**.json'
+      - '**.js'
+      - '**.jsx'
+      - '**.ts'
+      - '**.tsx'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Redeploy
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USERNAME }}
+          password: ${{ secrets.PROD_PASSWORD }}
+          script: |
+            export NVM_DIR=~/.nvm
+            source ~/.nvm/nvm.sh
+            cd $HOME/apps/storum_app
+            source ./deploy-prod.sh
